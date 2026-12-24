@@ -9,6 +9,7 @@ using System.Threading;
 namespace DNSServer
 {
     class Program
+
     {
         static string ipAdresi = "127.0.0.3";
 
