@@ -254,9 +254,43 @@ namespace DNSServer
                     sonuc = "NXDOMAIN";
                 }
             }
+            else if (qclass == 1 && qtype == 12)
+            {
+                bool bulundu = false;
+
+                foreach (KeyValuePair<string, IPAddress> kayit in aKayitlari)
+                {
+                    byte[] ip = kayit.Value.GetAddressBytes();
+
+                    string tersIP = ip[3] + "." +
+                                    ip[2] + "." +
+                                    ip[1] + "." +
+                                    ip[0] + ".in-addr.arpa";
+
+                    if (sorguAdi.ToLower() == tersIP.ToLower())
+                    {
+                        CevapEkle(
+                            cevapKayitlari,
+                            12,
+                            IsimYaz(kayit.Key));
+
+                        cevapSayisi = 1;
+                        sonuc = kayit.Key;
+                        bulundu = true;
+                        break;
+                    }
+                }
+
+                if (!bulundu)
+                {
+                    rcode = 3;
+                    sonuc = "NXDOMAIN";
+                }
+            }
             else
             {
-                sonuc = "Desteklenmeyen sorgu";
+                rcode = 3;
+                sonuc = "NXDOMAIN";
             }
 
             List<byte> paket = new List<byte>();
@@ -450,7 +484,7 @@ namespace DNSServer
             while (calisiyor)
             {
                 Console.WriteLine();
-                Console.Write("> ");
+                Console.Write("^_^ >>>");
 
                 string komut = Console.ReadLine();
 
