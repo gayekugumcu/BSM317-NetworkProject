@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="DHCPServer/DHCPServer.csproj" Id="af62ac8f-63b0-4bfb-a4b7-0c2559485caa" />
+  <Project Path="DNSServer/DNSServer.csproj" Id="e396b975-5429-4f23-a163-be59f2c5e0d3" />
+  <Project Path="DynamicHost/DynamicHost.csproj" Id="5ad1c276-c6c1-478e-834b-e48d22521b03" />
+  <Project Path="HTTPServer/HTTPServer.csproj" Id="6c59d87d-389f-4010-93c1-fe35d41fcf93" />
+  <Project Path="LoggerHost/LoggerHost.csproj" Id="0ac24c0f-57b9-42ec-b66e-9a906bfaf394" />
+  <Project Path="LogServer/LogServer.csproj" Id="a46a11a9-1f49-4f68-9762-04a4e3695d19" />
+  <Project Path="TELNETServer/TELNETServer.csproj" Id="4d089ff7-ce95-4984-98eb-5914fd4132e8" />
+</Solution>
