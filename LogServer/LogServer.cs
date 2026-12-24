@@ -189,7 +189,7 @@ namespace LogServer
         {
             while (running)
             {
-                Console.Write("> ");
+                Console.Write("^_^ >>>");
 
                 string command = Console.ReadLine();
 

@@ -151,7 +151,7 @@ namespace LoggerHost
         {
             while (true)
             {
-                Console.Write("> ");
+                Console.Write("^_^ >>>");
 
                 string command = Console.ReadLine();
 
