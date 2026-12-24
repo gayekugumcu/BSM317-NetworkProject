@@ -31,7 +31,7 @@ class Host
     {
         while (true)
         {
-            Console.Write(">");
+            Console.Write("^_^ >>>");
             string line = Console.ReadLine();
             if (line == null) return;
             bool close;
