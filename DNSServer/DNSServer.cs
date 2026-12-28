@@ -26,10 +26,8 @@ namespace DNSServer
         {
             Console.Title = "DNS Server";
 
-            // Konfigurasyon dosyasini oku
             AyarlariOku();
 
-            // Komut satirindan IP verilirse kullan
             if (args.Length > 0)
             {
                 ipAdresi = args[0];
@@ -45,12 +43,10 @@ namespace DNSServer
                 Console.WriteLine(
                     "DNS listening on " + ipAdresi + ":53");
 
-                // DNS sorgularini dinleyen thread
                 Thread dnsThread = new Thread(DnsDinle);
                 dnsThread.IsBackground = true;
                 dnsThread.Start();
 
-                // Kullanici komutlari
                 KomutlariCalistir();
             }
             catch (Exception ex)
@@ -59,7 +55,6 @@ namespace DNSServer
             }
         }
 
-        // Konfigurasyon dosyasini okur
         static void AyarlariOku()
         {
             string dosyaYolu = Path.Combine(
@@ -121,7 +116,6 @@ namespace DNSServer
             }
         }
 
-        // DNS paketlerini dinler
         static void DnsDinle()
         {
             IPEndPoint istemci = new IPEndPoint(
@@ -159,7 +153,6 @@ namespace DNSServer
             }
         }
 
-        // DNS sorgusuna cevap hazirlar
         static byte[] DnsCevapOlustur(byte[] veri)
         {
             if (veri.Length < 17)
@@ -334,13 +327,11 @@ namespace DNSServer
 
         static EndPoint lastClient;
 
-        // DNS cevap kaydi ekler
         static void CevapEkle(
             List<byte> paket,
             ushort tur,
             byte[] veri)
         {
-            // Sorgu ismine isaret eden pointer
             paket.Add(0xC0);
             paket.Add(0x0C);
 
@@ -354,7 +345,6 @@ namespace DNSServer
             paket.AddRange(veri);
         }
 
-        // NS kaydinin A kaydini ekler
         static void EkKayitEkle(
             List<byte> paket,
             string isim,
@@ -372,7 +362,6 @@ namespace DNSServer
             paket.AddRange(adres);
         }
 
-        // DNS isim bilgisini okur
         static string IsimOku(
             byte[] veri,
             int baslangic,
@@ -432,7 +421,6 @@ namespace DNSServer
             return isim.ToString();
         }
 
-        // DNS isim bilgisini paket formatina cevirir
         static byte[] IsimYaz(string isim)
         {
             List<byte> veri = new List<byte>();
@@ -454,7 +442,6 @@ namespace DNSServer
             return veri.ToArray();
         }
 
-        // 16 bitlik sayiyi okur
         static ushort Oku16(byte[] veri, int konum)
         {
             return (ushort)(
@@ -462,14 +449,12 @@ namespace DNSServer
                 veri[konum + 1]);
         }
 
-        // 16 bitlik sayiyi yazar
         static void Yaz16(List<byte> veri, int sayi)
         {
             veri.Add((byte)(sayi >> 8));
             veri.Add((byte)sayi);
         }
 
-        // 32 bitlik sayiyi yazar
         static void Yaz32(List<byte> veri, int sayi)
         {
             veri.Add((byte)(sayi >> 24));
@@ -478,7 +463,6 @@ namespace DNSServer
             veri.Add((byte)sayi);
         }
 
-        // Kullanici komutlarini calistirir
         static void KomutlariCalistir()
         {
             while (calisiyor)
