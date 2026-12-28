@@ -9,7 +9,7 @@ using System.Threading;
 namespace DNSServer
 {
     class Program
-
+        
     {
         static string ipAdresi = "127.0.0.3";
 
@@ -288,7 +288,7 @@ namespace DNSServer
 
             List<byte> paket = new List<byte>();
 
-            // DNS baslik bilgileri
+
             paket.Add(veri[0]);
             paket.Add(veri[1]);
 
@@ -302,16 +302,16 @@ namespace DNSServer
             Yaz16(paket, 0);
             Yaz16(paket, ekSayisi);
 
-            // Soru bolumu
+
             for (int i = 0; i < soruUzunlugu; i++)
             {
                 paket.Add(veri[12 + i]);
             }
 
-            // Cevap bolumu
+
             paket.AddRange(cevapKayitlari);
 
-            // Ek bilgi bolumu
+
             paket.AddRange(ekKayitlar);
 
             Console.WriteLine(
