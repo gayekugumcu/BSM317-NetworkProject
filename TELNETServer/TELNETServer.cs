@@ -63,7 +63,7 @@ class TELNETServer : Host
         }
     }
 
-    // Skip Telnet negotiation bytes and refuse unsupported options.
+
     static string ReadCommand(NetworkStream stream)
     {
         StringBuilder line = new StringBuilder();
