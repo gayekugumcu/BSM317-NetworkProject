@@ -226,8 +226,8 @@ class HTTPServer : Host
 		{
 			try
 			{
-				client.ReceiveTimeout = 5000;
-				client.SendTimeout = 5000;
+				client.ReceiveTimeout = 60000;
+				client.SendTimeout = 60000;
 
 				NetworkStream stream = client.GetStream();
 				string request = ReadHeaders(stream);
