@@ -28,7 +28,41 @@ namespace DynamicHost
 
         static void Main(string[] args)
         {
-            macBytes = GenerateMac();
+            if (args.Length > 0)
+            {
+                string[] parts = args[0].Replace('-', ':').Split(':');
+                macBytes = new byte[6];
+                if (parts.Length != 6)
+                {
+                    Console.WriteLine("Invalid MAC address.");
+                    return;
+                }
+                for (int i = 0; i < 6; i++)
+                {
+                    if (parts[i].Length != 2 || !byte.TryParse(parts[i],
+                        System.Globalization.NumberStyles.HexNumber,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out macBytes[i]))
+                    {
+                        Console.WriteLine("Invalid MAC address.");
+                        return;
+                    }
+                }
+            }
+            else
+                macBytes = GenerateMac();
+
+            if (args.Length > 1)
+            {
+                IPAddress address;
+                if (!IPAddress.TryParse(args[1], out address) ||
+                    address.AddressFamily != AddressFamily.InterNetwork)
+                {
+                    Console.WriteLine("Invalid server IP.");
+                    return;
+                }
+                serverIP = address.ToString();
+            }
 
             Console.WriteLine(
                 "DynamicHost starting. MAC=" +
@@ -51,7 +85,13 @@ namespace DynamicHost
                 if (command == null)
                     break;
 
-                command = command.Trim().ToLowerInvariant();
+                command = command.Trim();
+                if (command.StartsWith("echo ", StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine(command.Substring(5));
+                    continue;
+                }
+                command = command.ToLowerInvariant();
 
                 if (command == "dhcp")
                 {
@@ -69,9 +109,10 @@ namespace DynamicHost
                 {
                     Console.WriteLine(currentIP);
                 }
-                else if (command == "exit")
+                else if (command == "exit" || command == "quit")
                 {
                     ReleaseIP();
+                    if (client != null) client.Close();
                     break;
                 }
                 else if (command != "")
@@ -258,8 +299,8 @@ namespace DynamicHost
             packet[2] = 6;
             packet[3] = 0;
 
-            transactionID =
-                (uint)Guid.NewGuid().GetHashCode();
+            if (messageType != REQUEST || renewal)
+                transactionID = (uint)Guid.NewGuid().GetHashCode();
 
             byte[] xid =
                 BitConverter.GetBytes(transactionID);
@@ -307,7 +348,7 @@ namespace DynamicHost
 
             client = new UdpClient(
                 new IPEndPoint(
-                    IPAddress.Parse(serverIP), 0));
+                    IPAddress.Loopback, 0));
 
             client.Client.ReceiveTimeout = 5000;
 

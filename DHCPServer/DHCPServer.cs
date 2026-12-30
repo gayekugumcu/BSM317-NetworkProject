@@ -58,6 +58,14 @@ namespace DHCPServer
             try
             {
                 LoadSettings();
+                if (args.Length > 0)
+                {
+                    IPAddress address;
+                    if (!IPAddress.TryParse(args[0], out address) ||
+                        address.AddressFamily != AddressFamily.InterNetwork)
+                        throw new Exception("Invalid server IP.");
+                    serverIP = address.ToString();
+                }
 
                 server = new UdpClient(
                     new IPEndPoint(
@@ -93,14 +101,25 @@ namespace DHCPServer
 
                 while (running)
                 {
+                    Console.Write("> ");
                     string command = Console.ReadLine();
 
                     if (command == null)
                         break;
 
-                    command = command.Trim().ToLowerInvariant();
+                    command = command.Trim();
+                    if (command.StartsWith("echo ", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Console.WriteLine(command.Substring(5));
+                        continue;
+                    }
+                    command = command.ToLowerInvariant();
 
-                    if (command == "show leases")
+                    if (command == "show ip")
+                    {
+                        Console.WriteLine(serverIP);
+                    }
+                    else if (command == "show leases")
                     {
                         ShowLeases();
                     }
@@ -429,6 +448,9 @@ namespace DHCPServer
             if (leases.ContainsKey(mac) &&
                 leases[mac].IP == ip)
                 alreadyLeased = true;
+
+            if (renewal && !alreadyLeased)
+                return;
 
             if (!renewal && !alreadyLeased)
             {
