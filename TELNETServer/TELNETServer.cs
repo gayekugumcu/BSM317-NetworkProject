@@ -46,8 +46,8 @@ class TELNETServer : Host
 {
     private TcpListener listener;
     private volatile bool running;
-    private int port;
-    TELNETServer(string address, int p) : base(address) { port = p; }
+    private const int port = 23;
+    TELNETServer(string address) : base(address) { }
     void AcceptClients()
     {
         while (running)
@@ -104,7 +104,7 @@ class TELNETServer : Host
                         {
                             Negotiate(stream, 252, (byte)option);
                         }
-                    }   
+                    }
                     else if (command == 254 && option == 1)
                     {
                         if (echoEnabled)
@@ -120,7 +120,7 @@ class TELNETServer : Host
                 }
                 else if (command == 250)
                 {
-              
+
                     while (true)
                     {
                         int c = stream.ReadByte();
@@ -200,7 +200,7 @@ class TELNETServer : Host
 
                 while (true)
                 {
-                    Send(stream, prompt);       
+                    Send(stream, prompt);
                     string line = ReadCommand(
                         stream,
                         ref echoEnabled,
@@ -253,23 +253,31 @@ class TELNETServer : Host
         try
         {
             string ip = "127.0.0.1";
-            int port = 23;
-            string prompt = "^_^>>>";
+
             if (File.Exists("TELNETServer.conf"))
+            {
                 foreach (string raw in File.ReadAllLines("TELNETServer.conf"))
                 {
                     string[] pair = raw.Split(new char[] { '=' }, 2);
                     if (pair.Length != 2) continue;
-                    if (pair[0].Trim() == "ip") ip = pair[1].Trim();
-                    if (pair[0].Trim() == "port") port = int.Parse(pair[1].Trim());
-                    if (pair[0].Trim() == "prompt") prompt = pair[1].Trim();
+
+                    if (pair[0].Trim() == "ip")
+                        ip = pair[1].Trim();
                 }
+            }
+
             if (args.Length > 0) ip = args[0];
-            if (args.Length > 1) port = int.Parse(args[1]);
-            TELNETServer server = new TELNETServer(ip, port);
-            server.prompt = prompt;
+
+            TELNETServer server = new TELNETServer(ip);
+
+            if (args.Length > 1)
+                server.prompt = args[1];
+
             server.Run();
         }
-        catch (Exception e) { Console.WriteLine("Error: " + e.Message); }
+        catch (Exception e)
+        {
+            Console.WriteLine("Error: " + e.Message);
+        }
     }
 }
